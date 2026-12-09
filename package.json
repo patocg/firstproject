@@ -18,6 +18,8 @@
     "@aws-sdk/client-s3": "^3.999.0",
     "@aws-sdk/lib-dynamodb": "^3.999.0",
     "@aws-sdk/s3-request-presigner": "^3.999.0",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "next": "^16.1.4",
     "next-auth": "^4.24.13",
     "next-rate-limit": "^0.0.3",

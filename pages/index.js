@@ -1,51 +1,50 @@
-import React from "react";
-import { signIn } from "next-auth/react";
-import HeroSection from '../components/sections/HeroSection';
-import AboutSection from '../components/sections/AboutSection';
-import SkillsSection from "../components/sections/SkillSection";
+import Head from "next/head";
+import Header from "../components/common/Header";
+import Footer from "../components/common/Footer";
+import HeroSection from "../components/sections/HeroSection";
+import ExperienceSection from "../components/sections/ExperienceSection";
 import ProjectsSection from "../components/sections/ProjectsSection";
-import StatsSection from "../components/sections/StatsSection";
+import ServicesSection from "../components/sections/ServicesSection";
+import StackSection from "../components/sections/StackSection";
+import GithubSection from "../components/sections/GithubSection";
+import AlbumBand from "../components/sections/AlbumBand";
+import ContactSection from "../components/sections/ContactSection";
+import { getGithubStats } from "../lib/github";
 
 export async function getStaticProps() {
-  return {
-    props: {
-      // no futuro podemos passar dados aqui (ex.: stats, projetos, etc.)
-    },
-    revalidate: 3600, // revalida a cada 1 hora
-  };
+  let github = null;
+  try {
+    github = await getGithubStats({ token: process.env.GITHUB_TOKEN });
+  } catch {
+    github = null;
+  }
+  return { props: { github: github ?? null }, revalidate: 3600 };
 }
 
-const socialLinks = [
-  {
-    href: "https://linkedin.com/in/jonathas-lima-cunha-60070839/",
-    icon: "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/linkedin.svg",
-    title: "LinkedIn"
-  },
-  {
-    href: "https://www.instagram.com/jonathas.cunha/",
-    icon: "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/instagram.svg",
-    title: "Instagram"
-  },
-  {
-    href: "https://github.com/patocg",
-    icon: "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/github.svg",
-    title: "GitHub"
-  },
-  {
-    href: "https://www.facebook.com/jonathas.cunha/",
-    icon: "https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg",
-    title: "Facebook"
-  },
-];
-
-export default function Home() {
+export default function Home({ github }) {
   return (
-    <main style={{ fontFamily: "Arial, sans-serif", background: "#e5e5e5", minHeight: "100vh" }}>
-      <HeroSection />
-      <AboutSection />
-      <SkillsSection />
-      <ProjectsSection />
-      <StatsSection />
-    </main>
+    <>
+      <Head>
+        <title>Jonathas Cunha · Infraestrutura, DevOps e software</title>
+        <meta
+          name="description"
+          content="Portfólio de Jonathas Cunha: SysAdmin, DevOps e Supervisor de Inteligência de Dados. Jnths Tecnologia."
+        />
+      </Head>
+      <div className="site">
+        <Header />
+        <main>
+          <HeroSection />
+          <ExperienceSection />
+          <ProjectsSection />
+          <ServicesSection />
+          <StackSection />
+          <GithubSection stats={github} />
+          <AlbumBand />
+          <ContactSection />
+        </main>
+        <Footer />
+      </div>
+    </>
   );
 }

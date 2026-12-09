@@ -1,24 +1,31 @@
-import dynamic from 'next/dynamic';
-
-const ProjectsModal = dynamic(() => import('../ProjectsModal'), {
-  ssr: false,
-});
+import SectionHead from "./SectionHead";
+import { projects } from "../../data/portfolio";
 
 export default function ProjectsSection() {
   return (
-    <>
-      <hr style={{ margin: "32px 0" }} />
-      
-      <section style={{ maxWidth: 900, margin: "32px auto", background: "#fff", borderRadius: 12, padding: "0 32px 32px", boxShadow: "0 0 12px #eee" }}>
-        <h2>⚡ Projetos em Andamento</h2>
-        <p style={{ color: "#555", fontSize: "1rem" }}>
-          Confira os projetos que estou desenvolvendo atualmente com foco em tecnologia, inovação e impacto real.
-        </p>
-
-        <ProjectsModal />
-      </section>
-
-      <hr style={{ margin: "32px 0" }} />
-    </>
+    <section className="s" id="projetos">
+      <div className="wrap">
+        <SectionHead title="Projetos" n="02" />
+        <div className="grid">
+          {projects.map((p) => (
+            <article className="card" key={p.title}>
+              <div className="meta">
+                <span>{p.kind}</span>
+                <span className="st">{p.status}</span>
+              </div>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <div className="chips">
+                {p.tags.map((t) => (
+                  <span className="chip" key={t}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

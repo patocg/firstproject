@@ -6,6 +6,26 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 ---
 
+## [0.4.0] - 2026-12-08
+
+### Alterado
+- Home repaginada como portfólio, no visual técnico escuro aprovado no mockup `docs/mockups/home-aprovado-2026-12-08.html`: header com acesso ao álbum, hero, Experiência, Projetos, Jnths Tecnologia com Clientes e parceiros, Stack, No GitHub, faixa do álbum e contato
+- Tela de entrada do álbum (`/auth/signin`) no mesmo visual; o login Google e o retorno para `/album` seguem iguais
+- Estilos em `styles/globals.css`, escopados em `.site`, sem tocar nas páginas internas do álbum
+- Fontes Inter e JetBrains Mono servidas pelo próprio site (`@fontsource`), sem mudar a CSP
+
+### Adicionado
+- `lib/github.js`: números reais do GitHub na home (revalida a cada hora); com `GITHUB_TOKEN` entram repositórios privados e o mapa de contribuições
+- Conteúdo da home centralizado em `data/portfolio.js` e logos de clientes em `public/clients/`
+
+### Removido
+- Seções antigas (`AboutSection`, `SkillSection`, `StatsSection`, `AlbumSection`, `ProjectsModal`) e os testes delas
+
+### Testes
+- Novos testes da home, da tela de entrada, de `lib/github.js` (incluindo API fora do ar, limite de requisições e token inválido) e de paridade com o mockup
+
+---
+
 ## [0.3.0] – 2026-04-04
 
 ### Segurança
