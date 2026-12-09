@@ -338,5 +338,6 @@ graph LR
 | `GOOGLE_CLIENT_SECRET` | NextAuth | App Google OAuth |
 | `NEXTAUTH_SECRET` | NextAuth | Assina JWT de sessão |
 | `NEXTAUTH_URL` | NextAuth | URL base (https://jnths.com.br) |
+| `GITHUB_TOKEN` | `lib/github.js` (opcional) | Token de leitura do GitHub para os números e o mapa de contribuições da home |
 
 Todas gerenciadas pela Vercel. Localmente obtidas via `vercel env pull .env.local`.
