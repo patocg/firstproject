@@ -110,7 +110,8 @@ export const clients = [
     name: "RhAgil",
     detail: "rhagil.app.br",
     href: "https://rhagil.app.br",
-    initials: "RA",
+    logo: "/clients/rhagil.png",
+    cover: true,
   },
   {
     name: "Studio Sorriso",
