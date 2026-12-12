@@ -137,7 +137,7 @@ describe("ServicesSection", () => {
     ].forEach((n) => expect(within(bloco).getByText(n)).toBeInTheDocument());
   });
 
-  it("usa os logos locais de Spirito Santo, Grupo Valebrum e Studio Sorriso", () => {
+  it("usa os logos locais de Spirito Santo, Grupo Valebrum, RhAgil e Studio Sorriso", () => {
     render(<ServicesSection />);
     expect(screen.getByAltText("Spirito Santo")).toHaveAttribute(
       "src",
@@ -147,6 +147,10 @@ describe("ServicesSection", () => {
       "src",
       "/clients/grupo-valebrum.svg",
     );
+    expect(screen.getByAltText("RhAgil")).toHaveAttribute(
+      "src",
+      "/clients/rhagil.png",
+    );
     expect(screen.getByAltText("Studio Sorriso")).toHaveAttribute(
       "src",
       "/clients/studio-sorriso.jpg",
@@ -155,7 +159,7 @@ describe("ServicesSection", () => {
 
   it("sem logo, mostra as iniciais", () => {
     render(<ServicesSection />);
-    expect(screen.getByText("RA")).toBeInTheDocument();
+    expect(screen.queryByText("RA")).toBeNull();
     expect(screen.getByText("KC")).toBeInTheDocument();
   });
 
