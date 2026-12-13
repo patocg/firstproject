@@ -10,6 +10,7 @@
 import { useEffect, useState } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useRouter } from "next/router";
+import AlbumUploadButton from "../../components/album/AlbumUploadButton";
 
 export default function AlbumListPage() {
   const router = useRouter();
@@ -32,6 +33,11 @@ export default function AlbumListPage() {
 
   // Flag indicando se o usuário logado é o dono (controlada pelo backend)
   const [isOwner, setIsOwner] = useState(false);
+
+  // Upload pela lista de álbuns: dono ou convidado com canUploadPhotos.
+  const [canUpload, setCanUpload] = useState(false);
+  // Incrementado depois de um envio para recarregar a lista de álbuns.
+  const [albumsVersion, setAlbumsVersion] = useState(0);
 
   // ------------------------
   // ESTADO / LÓGICA DO PAINEL ADMIN (OVERLAY)
@@ -298,6 +304,7 @@ export default function AlbumListPage() {
 
         // backend diz se é dono ou não
         setIsOwner(!!data.owner);
+        setCanUpload(data.owner === true || data.permissions?.canUploadPhotos === true);
 
         // dono sempre pode acessar, mesmo se allowed vier false
         setAllowed(data.allowed === true || data.owner === true);
@@ -305,6 +312,7 @@ export default function AlbumListPage() {
         console.error("Erro ao checar whitelist", err);
         setAllowed(false);
         setIsOwner(false);
+        setCanUpload(false);
       }
     };
 
@@ -333,7 +341,7 @@ export default function AlbumListPage() {
     };
 
     fetchAlbums();
-  }, [status, allowed, isOwner]);
+  }, [status, allowed, isOwner, albumsVersion]);
 
   // ------------------------
   // GUARDAS DE INTERFACE (login/whitelist)
@@ -496,6 +504,12 @@ export default function AlbumListPage() {
             Área administrativa
           </button>
         )}
+
+        {/* Envio de fotos: o álbum sai da data da foto (EXIF, nome ou Sem data). */}
+        <AlbumUploadButton
+          canUpload={canUpload}
+          onDone={() => setAlbumsVersion((v) => v + 1)}
+        />
       </div>
 
       {/* Lista de álbuns */}

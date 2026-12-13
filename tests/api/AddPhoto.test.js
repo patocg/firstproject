@@ -96,4 +96,39 @@ describe("POST /api/album/add-photo", () => {
     );
     expect(res.status).toHaveBeenCalledWith(200);
   });
+
+  describe("validação de álbum, caminho e data", () => {
+    const owner = () =>
+      getServerSession.mockResolvedValue({ user: { email: process.env.OWNER_EMAIL } });
+
+    it.each([
+      ["albumCode inválido", { albumCode: "132026", s3Key: "albuns/132026/foto.jpg" }],
+      ["s3Key fora da pasta do álbum", { albumCode: "122026", s3Key: "albuns/112026/foto.jpg" }],
+      ["s3Key fora de albuns/", { albumCode: "122026", s3Key: "backup/foto.jpg" }],
+      [
+        "takenDate em formato errado",
+        { albumCode: "122026", s3Key: "albuns/122026/foto.jpg", takenDate: "25-12-2026" },
+      ],
+    ])("retorna 400 com %s e não grava", async (_, body) => {
+      owner();
+      const res = mockRes();
+      await handler({ method: "POST", body }, res);
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(ddb.send).not.toHaveBeenCalled();
+    });
+
+    it("aceita Sem data sem takenDate", async () => {
+      owner();
+      ddb.send.mockResolvedValueOnce({});
+      const res = mockRes();
+      await handler(
+        {
+          method: "POST",
+          body: { albumCode: "SEM-DATA", s3Key: "albuns/SEM-DATA/_SEM-DATA_ab12cd34.jpg" },
+        },
+        res
+      );
+      expect(res.status).toHaveBeenCalledWith(200);
+    });
+  });
 });

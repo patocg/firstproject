@@ -1,5 +1,6 @@
 // pages/api/album/add-photo.js
 
+import { isValidAlbumCode, isValidAlbumKey, isValidTakenDate } from "../../../lib/albumKeys";
 import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
@@ -45,6 +46,15 @@ export default async function handler(req, res) {
       return res
         .status(400)
         .json({ error: "albumCode e s3Key são obrigatórios" });
+    }
+
+    // Álbum, caminho e data precisam seguir as regras de lib/albumKeys.
+    if (
+      !isValidAlbumCode(albumCode) ||
+      !isValidAlbumKey(s3Key, albumCode) ||
+      !isValidTakenDate(takenDate)
+    ) {
+      return res.status(400).json({ error: "albumCode, s3Key ou takenDate inválido" });
     }
 
     // Data de criação (agora)

@@ -6,6 +6,22 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 ---
 
+## [0.5.0] - 2026-12-12
+
+### Adicionado
+- Botão "Enviar fotos" na lista de álbuns (`components/album/AlbumUploadButton.js`), visível só para o dono e para convidados com `canUploadPhotos`
+- O álbum de cada foto sai da data da imagem: EXIF (`DateTimeOriginal` ou `CreateDate`), depois nome no padrão `dd-mm-aaaa`, depois Sem data; o álbum do mês nasce na primeira foto enviada
+- Arquivos enviados por esse botão são renomeados para `dd-mm-aaaa_hhmmss_xxxx.ext` (ou `_SEM-DATA_xxxxxxxx.ext`) para não sobrescrever fotos com o mesmo nome
+- Resumo no fim do envio: quantas fotos foram para cada álbum e quais falharam
+
+### Segurança
+- `upload-url` e `add-photo` só aceitam caminhos `albuns/<MMAAAA ou SEM-DATA>/<arquivo>`, com a pasta igual ao álbum e `takenDate` em `AAAA-MM-DD` (`lib/albumKeys.js`); o caminho padrão antigo `album/<timestamp>-<nome>` deixou de existir
+
+### Sem mudança
+- O botão "Enviar fotos" de dentro de cada álbum continua como estava
+
+---
+
 ## [0.4.0] - 2026-12-08
 
 ### Alterado

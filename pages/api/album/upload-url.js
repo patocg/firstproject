@@ -4,6 +4,9 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]";
 
+// ✅ Regra de caminho dos álbuns (albuns/<MMAAAA ou SEM-DATA>/<arquivo>)
+import { isValidAlbumKey } from "../../../lib/albumKeys";
+
 // ✅ SDK v3 do S3 para gerar URL pré-assinada
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -16,8 +19,6 @@ import { ddb } from "../../../lib/dynamo";
 //    quanto nas Environment Variables da Vercel (Production).
 const REGION = process.env.AWS_REGION;
 const BUCKET = process.env.AWS_S3_BUCKET;
-// Prefixo padrão para chaves no bucket (caso o front não envie s3Key explícito)
-const PREFIX = process.env.AWS_S3_ALBUM_PREFIX || "album/";
 
 const OWNER_EMAIL = process.env.OWNER_EMAIL || "";
 const WHITELIST_TABLE = process.env.DYNAMO_TABLE_WHITELIST;
@@ -89,7 +90,7 @@ export default async function handler(req, res) {
   // 📦 Lê dados enviados pelo front:
   // - fileName: nome do arquivo (ex.: "27-02-2026_1.jpg")
   // - fileType: MIME type (ex.: "image/jpeg")
-  // - s3Key: chave completa desejada no S3 (opcional)
+  // - s3Key: chave completa no S3, obrigatória e dentro de albuns/<álbum>/
   const { fileName, fileType, s3Key } = req.body || {};
 
   if (!fileName || !fileType) {
@@ -98,10 +99,14 @@ export default async function handler(req, res) {
       .json({ error: "Missing fileName or fileType" });
   }
 
+  // Só aceita gravar dentro de albuns/<MMAAAA ou SEM-DATA>/<arquivo>
+  // (ex.: "albuns/022015/27-02-2015_1.jpg"). Sem s3Key válida, não gera URL.
+  if (!isValidAlbumKey(s3Key)) {
+    return res.status(400).json({ error: "Invalid s3Key" });
+  }
+
   try {
-    // ✅ Se o front mandar s3Key (ex.: "albuns/022015/27-02-2015_1.jpg"), usamos ela.
-    //    Caso contrário, caímos no comportamento antigo usando PREFIX + timestamp.
-    const objectKey = s3Key || `${PREFIX}${Date.now()}-${fileName}`;
+    const objectKey = s3Key;
 
     console.info("[UploadURL] Gerando URL de upload para:", {
       objectKey,
