@@ -6,6 +6,13 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 ---
 
+## [0.5.1] - 2026-12-12
+
+### Corrigido
+- Envio pela lista de álbuns: foto sem EXIF com o nome no formato do álbum (`MMAAAA`, ex.: `122026.jpg`, `122026_2.jpg`) agora vai para esse álbum em vez de Sem data; o arquivo é salvo como `mm-aaaa_xxxxxxxx.ext`, sem dia
+
+---
+
 ## [0.5.0] - 2026-12-12
 
 ### Adicionado
