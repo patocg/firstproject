@@ -121,4 +121,45 @@ describe("POST /api/album/upload-url", () => {
     );
     expect(res.status).toHaveBeenCalledWith(200);
   });
+
+  describe("trava de caminho no bucket", () => {
+    const owner = () =>
+      getServerSession.mockResolvedValue({ user: { email: process.env.OWNER_EMAIL } });
+
+    it.each([
+      ["sem s3Key", undefined],
+      ["fora da pasta de álbuns", "backup/foto.jpg"],
+      ["prefixo antigo album/", "album/123-foto.jpg"],
+      ["pasta de álbum inválida", "albuns/132026/foto.jpg"],
+      ["subida de diretório", "albuns/012025/../segredo.txt"],
+      ["subpasta", "albuns/012025/x/foto.jpg"],
+    ])("retorna 400 %s e não gera URL", async (_, s3Key) => {
+      owner();
+      const res = mockRes();
+      await handler(
+        { method: "POST", body: { fileName: "foto.jpg", fileType: "image/jpeg", s3Key } },
+        res
+      );
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(getSignedUrl).not.toHaveBeenCalled();
+    });
+
+    it("aceita a pasta Sem data", async () => {
+      owner();
+      getSignedUrl.mockResolvedValue("https://s3.mock/presigned-url");
+      const res = mockRes();
+      await handler(
+        {
+          method: "POST",
+          body: {
+            fileName: "x.jpg",
+            fileType: "image/jpeg",
+            s3Key: "albuns/SEM-DATA/_SEM-DATA_ab12cd34.jpg",
+          },
+        },
+        res
+      );
+      expect(res.status).toHaveBeenCalledWith(200);
+    });
+  });
 });

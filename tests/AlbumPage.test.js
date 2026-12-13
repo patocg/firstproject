@@ -71,4 +71,64 @@ describe("Página /album", () => {
       expect(screen.getByText(/área administrativa/i)).toBeInTheDocument();
     });
   });
+
+  it("dono vê o botão Enviar fotos na lista de álbuns", async () => {
+    useSession.mockReturnValue({
+      data: { user: { name: "Jonathas", email: process.env.OWNER_EMAIL } },
+      status: "authenticated",
+    });
+    global.fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ allowed: true, owner: true, permissions: {} }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ albums: ["122026"] }) });
+
+    render(<AlbumPage />);
+
+    expect(await screen.findByText("Enviar fotos")).toBeInTheDocument();
+  });
+
+  it("convidado com permissão de upload vê o botão", async () => {
+    useSession.mockReturnValue({
+      data: { user: { name: "Convidado", email: "convidado@example.com" } },
+      status: "authenticated",
+    });
+    global.fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          allowed: true,
+          owner: false,
+          permissions: { canViewAlbums: true, canUploadPhotos: true },
+        }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ albums: ["122026"] }) });
+
+    render(<AlbumPage />);
+
+    expect(await screen.findByText("Enviar fotos")).toBeInTheDocument();
+  });
+
+  it("convidado sem permissão de upload não vê o botão", async () => {
+    useSession.mockReturnValue({
+      data: { user: { name: "Convidado", email: "convidado@example.com" } },
+      status: "authenticated",
+    });
+    global.fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          allowed: true,
+          owner: false,
+          permissions: { canViewAlbums: true, canUploadPhotos: false },
+        }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ albums: ["122026"] }) });
+
+    render(<AlbumPage />);
+
+    expect(await screen.findByText("122026")).toBeInTheDocument();
+    expect(screen.queryByText("Enviar fotos")).toBeNull();
+  });
 });
