@@ -44,6 +44,77 @@ describe("planUpload", () => {
     });
   });
 
+  it("sem EXIF, nome MMAAAA vai para esse álbum, sem dia", () => {
+    const p = planUpload({
+      fileName: "122026.jpg",
+      fileType: "image/jpeg",
+      exifDate: null,
+      rand,
+    });
+    expect(p).toEqual({
+      albumCode: "122026",
+      takenDate: null,
+      source: "nome-album",
+      s3Key: "albuns/122026/12-2026_ab12.jpg",
+    });
+  });
+
+  it("nome MMAAAA aceita sufixo (122026_2.jpg, 122026-praia.jpg)", () => {
+    expect(
+      planUpload({
+        fileName: "122026_2.jpg",
+        fileType: "image/jpeg",
+        exifDate: null,
+        rand,
+      }).albumCode,
+    ).toBe("122026");
+    expect(
+      planUpload({
+        fileName: "122026-praia.jpg",
+        fileType: "image/jpeg",
+        exifDate: null,
+        rand,
+      }).albumCode,
+    ).toBe("122026");
+  });
+
+  it("nome MMAAAA com mês ou ano impossível não vale", () => {
+    expect(
+      planUpload({
+        fileName: "132026.jpg",
+        fileType: "image/jpeg",
+        exifDate: null,
+        rand,
+      }).source,
+    ).toBe("sem-data");
+    expect(
+      planUpload({
+        fileName: "123456.jpg",
+        fileType: "image/jpeg",
+        exifDate: null,
+        rand,
+      }).source,
+    ).toBe("sem-data");
+    expect(
+      planUpload({
+        fileName: "1220261.jpg",
+        fileType: "image/jpeg",
+        exifDate: null,
+        rand,
+      }).source,
+    ).toBe("sem-data");
+  });
+
+  it("EXIF vence o nome MMAAAA", () => {
+    const p = planUpload({
+      fileName: "122026.jpg",
+      fileType: "image/jpeg",
+      exifDate: new Date(2025, 6, 14, 16, 42, 9),
+      rand,
+    });
+    expect(p.albumCode).toBe("072025");
+  });
+
   it("sem EXIF e sem nome no padrão, vai para Sem data", () => {
     const p = planUpload({
       fileName: "IMG_0001.jpg",

@@ -141,4 +141,23 @@ describe("AlbumUploadButton", () => {
     expect(screen.getByTestId("album-upload-input")).toBeDisabled();
     release({ ok: false, json: () => Promise.resolve({}) });
   });
+
+  it("foto sem EXIF com nome 122026.jpg vai para o álbum 12/2026", async () => {
+    mockApis();
+    exifr.parse.mockResolvedValueOnce(undefined);
+    render(<AlbumUploadButton canUpload onDone={jest.fn()} />);
+
+    pick([jpg("122026.jpg")]);
+
+    await screen.findByText(/1 de 1 foto enviada/i);
+    expect(screen.getByText(/12\/2026: 1/)).toBeInTheDocument();
+    const add = JSON.parse(
+      global.fetch.mock.calls.find(([u]) => u === "/api/album/add-photo")[1]
+        .body,
+    );
+    expect(add).toEqual(
+      expect.objectContaining({ albumCode: "122026", takenDate: null }),
+    );
+    expect(add.s3Key).toMatch(/^albuns\/122026\/12-2026_[a-z0-9]{8}\.jpg$/);
+  });
 });
